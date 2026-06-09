@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osztály Sorsoló Alkalmazás</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            resize: vertical;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .btn-action {
+            background-color: #2ecc71;
+        }
+        .btn-action:hover {
+            background-color: #27ae60;
+        }
+        input[type="number"] {
+            padding: 10px;
+            width: 80px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        #eredmeny {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #e8f4f8;
+            border-left: 5px solid #3498db;
+            border-radius: 4px;
+            min-height: 50px;
+            font-size: 18px;
+        }
+        .group-container {
+            margin-bottom: 15px;
+        }
+        .group-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .winner {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎲 Osztály Sorsoló</h1>
+
+    <div class="container">
+        <div class="input-group">
+            <label for="diakok"><b>Diákok nevei (minden név új sorba):</b></label><br><br>
+            <textarea id="diakok" placeholder="Kovács János&#10;Nagy Anna&#10;Szabó Péter&#10;Tóth Eszter"></textarea>
+        </div>
+
+        <div class="controls">
+            <button onclick="randomSorrend()">🔄 Random Sorrend</button>
+            <button onclick="egyDiakSorsolasa()" class="btn-action">🎯 Egy diák sorsolása</button>
+            
+            <div style="margin-left: auto; display: flex; gap: 10px; align-items: center;">
+                <label for="csoportSzam">Csoportok száma:</label>
+                <input type="number" id="csoportSzam" min="2" value="2">
+                <button onclick="csoportokbaOsztas()">👥 Csoportosítás</button>
+            </div>
+        </div>
+
+        <div>
+            <h3>Eredmény:</h3>
+            <div id="eredmeny">Ide kerülnek a sorsolás eredményei...</div>
+        </div>
+    </div>
+
+    <script>
+        // Segédfüggvény: beolvassa és megtisztítja a neveket a szövegdobozból
+        function getDiakok() {
+            const szoveg = document.getElementById('diakok').value;
+            // Szétválasztjuk soronként, eltávolítjuk a szóközöket a szélekről, és kiszűrjük az üres sorokat
+            return szoveg.split('\n').map(nev => nev.trim()).filter(nev => nev !== '');
+        }
+
+        // Segédfüggvény: Fisher-Yates algoritmus a tömb véletlenszerű megkeverésére
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Segédfüggvény: Eredmény kiírása
+        function showEredmeny(html) {
+            document.getElementById('eredmeny').innerHTML = html;
+        }
+
+        // 1. Funkció: Random sorrend
+        function randomSorrend() {
+            let diakok = getDiakok();
+            if (diakok.length === 0) {
+                alert("Kérlek, adj meg legalább egy diákot!");
+                return;
+            }
+            
+            let kevert = shuffle([...diakok]);
+            let html = "<ol>";
+            kevert.forEach(diak => {
+                html += `<li>${diak}</li>`;
+            });
+            html += "</ol>";
+            
+            showEredmeny(html);
+        }
+
+        // 2. Funkció: Csoportokba osztás
+        function csoportokbaOsztas() {
+            let diakok = getDiakok();
+            let csoportSzam = parseInt(document.getElementById('csoportSzam').value);
+
+            if (diakok.length === 0) {
+                alert("Kérlek, adj meg legalább egy diákot!");
+                return;
+            }
+            if (isNaN(csoportSzam) || csoportSzam < 1) {
+                alert("Érvényes csoportszámot adj meg!");
+                return;
+            }
+
+            let kevert = shuffle([...diakok]);
+            // Létrehozunk annyi üres tömböt, ahány csoport kell
+            let csoportok = Array.from({ length: csoportSzam }, () => []);
+
+            // Kiosztjuk a diákokat körforgás-szerűen (round-robin)
+            kevert.forEach((diak, index) => {
+                csoportok[index % csoportSzam].push(diak);
+            });
+
+            let html = "";
+            csoportok.forEach((csoport, i) => {
+                html += `<div class="group-container">
+                            <div class="group-title">${i + 1}. Csoport (${csoport.length} fő):</div>
+                            <div>${csoport.length > 0 ? csoport.join(', ') : 'Üres csoport'}</div>
+                         </div>`;
+            });
+
+            showEredmeny(html);
+        }
+
+        // 3. Funkció: Egy diák sorsolása
+        function egyDiakSorsolasa() {
+            let diakok = getDiakok();
+            if (diakok.length === 0) {
+                alert("Kérlek, adj meg legalább egy diákot!");
+                return;
+            }
+
+            let nyertesIndex = Math.floor(Math.random() * diakok.length);
+            let nyertes = diakok[nyertesIndex];
+
+            let html = `<div class="winner">🎉 ${nyertes} 🎉</div>`;
+            showEredmeny(html);
+        }
+    </script>
+</body>
+</html>
